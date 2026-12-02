@@ -7,7 +7,7 @@ import {getFullName, getOffsetAndCheckPaginationParams, updateByIdWithRelations}
 
 import {UserService} from '../../user/services/user.service';
 import {DEAL_AVAILABLE_STATUS, DEAL_STATUS} from '../consts';
-import {CreateOrUpdateDealDto} from '../dto/deal.dto';
+import {ChangeDealFunnelStage, CreateOrUpdateDealDto} from '../dto/deal.dto';
 import {DealListFiltersDto} from '../dto/filters.dto';
 import {Deal} from '../entities/deal.entity';
 import {SlaLog} from '../entities/sla.entity';
@@ -204,6 +204,28 @@ export class DealService {
 
             return id;
         });
+    }
+
+    async updateCurrentFunnelStage(id: string, currentUserId: string, dto: ChangeDealFunnelStage): Promise<string> {
+        const deal = await this.getById(id);
+
+        if (deal.manager.id !== currentUserId) {
+            throw new ForbiddenException('Запрещено менять этап воронки у чужих сделок');
+        }
+
+        const {currentFunnelStage} = dto;
+
+        await updateByIdWithRelations(
+            this.dealRepository,
+            Deal,
+            id,
+            {},
+            {
+                currentFunnelStage,
+            },
+        );
+
+        return id;
     }
 
     async deleteById(currentUserId: string, dealId: string): Promise<void> {

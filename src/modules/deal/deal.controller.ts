@@ -97,13 +97,15 @@ export class DealController {
     @ApiOperation({summary: 'Изменить этап воронки сделки'})
     @ApiOkModifyResponse(CreateResponseDto)
     @Patch(':id/funnel-stage')
-    changeFunnelStage(
+    async changeFunnelStage(
         @UserTokenData('id') currentUserId: string,
         @Param('id', ParseUUIDModifyPipe) id: string,
         @Body() dto: ChangeDealFunnelStage,
-    ): ResponseDto<string> {
+    ): Promise<ResponseDto<CreateResponseDto>> {
+        await this.dealService.updateCurrentFunnelStage(id, currentUserId, dto);
+
         return new ResponseDto({
-            data: 'Not implemented',
+            data: new CreateResponseDto({id}),
         });
     }
 
