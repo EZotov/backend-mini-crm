@@ -16,7 +16,7 @@ import {
     UseInterceptors,
 } from '@nestjs/common';
 import {FileInterceptor} from '@nestjs/platform-express';
-import {ApiOperation, ApiTags} from '@nestjs/swagger';
+import {ApiBody, ApiConsumes, ApiOperation, ApiTags} from '@nestjs/swagger';
 import {plainToInstance} from 'class-transformer';
 
 import {REG_EXP, ROLES} from '@consts/index';
@@ -124,6 +124,19 @@ export class MeUserController {
     }
 
     @ApiOperation({summary: 'Изменить аватар своего профиля'})
+    @ApiConsumes('multipart/form-data')
+    @ApiBody({
+        schema: {
+            type: 'object',
+            properties: {
+                file: {
+                    type: 'string',
+                    format: 'binary',
+                },
+            },
+            required: ['file'],
+        },
+    })
     @ApiOkModifyResponse(UploadFileResponseDto)
     @Post('avatar')
     @UseInterceptors(FileInterceptor('file'))
