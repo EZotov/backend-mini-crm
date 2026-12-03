@@ -1,6 +1,6 @@
 {
   "name": "backend-cloud-editor",
-  "version": "0.3.0",
+  "version": "0.5.0",
   "description": "Mini CRM MVP",
   "author": "Evgeniy Zotov",
   "private": true,
@@ -23,6 +23,8 @@
     "migration:revert:prod": "yarn migration:data-source:prod migration:revert"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "3.1184.0",
+    "@aws-sdk/s3-request-presigner": "3.1184.0",
     "@nestjs-modules/ioredis": "^2.3.1",
     "@nestjs/common": "^11.0.1",
     "@nestjs/config": "^4.0.4",

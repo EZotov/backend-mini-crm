@@ -55,6 +55,10 @@ export class UpdateUserDto {
 
     @ApiProperty()
     @IsUUID()
+    avatar: string;
+
+    @ApiProperty()
+    @IsUUID()
     roleId: string;
 }
 
@@ -124,6 +128,10 @@ export class UserDto {
     @ApiProperty({type: 'boolean'})
     @Expose()
     isBlocked: boolean;
+
+    @ApiProperty({type: 'string', format: 'uri', nullable: true})
+    @Expose()
+    avatar: string;
 
     @ApiProperty({type: 'string', required: false, nullable: true})
     @Expose()

@@ -1,12 +1,30 @@
-import {Body, Controller, Delete, ForbiddenException, Get, Param, ParseIntPipe, Post, Put, Query} from '@nestjs/common';
+import {
+    Body,
+    Controller,
+    Delete,
+    FileTypeValidator,
+    ForbiddenException,
+    Get,
+    MaxFileSizeValidator,
+    Param,
+    ParseFilePipe,
+    ParseIntPipe,
+    Post,
+    Put,
+    Query,
+    UploadedFile,
+    UseInterceptors,
+} from '@nestjs/common';
+import {FileInterceptor} from '@nestjs/platform-express';
 import {ApiOperation, ApiTags} from '@nestjs/swagger';
 import {plainToInstance} from 'class-transformer';
 
-import {ROLES} from '@consts/index';
+import {REG_EXP, ROLES} from '@consts/index';
 import {ApiOkModifyResponse} from '@decorators/api-response-swagger.decorator';
 import {AuthProtected} from '@decorators/auth.decorator';
 import {UserTokenData} from '@decorators/user-auth-data.decorator';
 import {CollectionResponseDto, CreateResponseDto, ResponseDto} from '@dto/api.dto';
+import {UploadFileResponseDto} from '~/modules/s3/s3.dto';
 import {ParseUUIDModifyPipe} from '~/utils/pipes/uuid.pipe';
 
 import {UserListFiltersDto} from '../dto/filters.dto';
@@ -103,6 +121,25 @@ export class MeUserController {
         return new ResponseDto({
             data: new CreateResponseDto({id: userId}),
         });
+    }
+
+    @ApiOperation({summary: 'Изменить аватар своего профиля'})
+    @ApiOkModifyResponse(UploadFileResponseDto)
+    @Post('avatar')
+    @UseInterceptors(FileInterceptor('file'))
+    uploadAvatar(
+        @UserTokenData('id') userId: string,
+        @UploadedFile(
+            new ParseFilePipe({
+                validators: [
+                    new MaxFileSizeValidator({maxSize: 5 * 1024 * 1024}),
+                    new FileTypeValidator({fileType: REG_EXP.S3_FILE_TYPE}),
+                ],
+            }),
+        )
+        file: Express.Multer.File,
+    ): Promise<UploadFileResponseDto> {
+        return this.userService.updateAvatar(userId, file);
     }
 
     @ApiOperation({summary: 'Изменить пароль своего профиля'})

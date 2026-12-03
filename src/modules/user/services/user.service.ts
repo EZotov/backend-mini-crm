@@ -1,23 +1,28 @@
-import {BadRequestException, Injectable, NotFoundException} from '@nestjs/common';
+import {BadRequestException, Injectable, Logger, NotFoundException} from '@nestjs/common';
 import {InjectRepository} from '@nestjs/typeorm';
 import {compare} from 'bcrypt';
 import {Repository} from 'typeorm';
 
 import {loginError} from '@consts/errors';
 import {DEFAULT_ORDER, ROLES} from '~/consts';
+import {UploadFileResponseDto} from '~/modules/s3/s3.dto';
 import {getHashedPassword, getOffsetAndCheckPaginationParams, updateByIdWithRelations} from '~/utils/helpers';
 
 import {LoginRequestDto} from '../../auth/dto/auth.dto';
 import {UserListFiltersDto} from '../dto/filters.dto';
 import {CreateUserDto, UpdateMeUserDto, UpdatePasswordDto, UpdateUserDto} from '../dto/user.dto';
 import {User} from '../entities/user.entity';
+import {S3Service} from './../../s3/s3.service';
 import {RoleService} from './role.service';
 
 @Injectable()
 export class UserService {
+    private readonly logger: Logger;
+
     constructor(
         @InjectRepository(User) private readonly userRepository: Repository<User>,
         private readonly roleService: RoleService,
+        private readonly s3Service: S3Service,
     ) {}
     async getUsersList(pageNum: number, pageSize: number, filters?: UserListFiltersDto) {
         const skipCounts = getOffsetAndCheckPaginationParams(pageNum, pageSize);
@@ -119,6 +124,28 @@ export class UserService {
         }
 
         return userId;
+    }
+
+    async updateAvatar(userId: string, file: Express.Multer.File): Promise<UploadFileResponseDto> {
+        const currentUser = await this.getUserById(userId);
+
+        const oldAvatarLink = currentUser.avatar;
+
+        const uploadData = await this.s3Service.uploadToPublic(file, 'avatars');
+
+        try {
+            await this.userRepository.update(userId, {avatar: uploadData.fileLink});
+        } catch (error) {
+            await this.s3Service.deletePublicByFileLink(uploadData.fileLink);
+
+            throw error;
+        }
+
+        if (oldAvatarLink) {
+            await this.s3Service.deletePublicByFileLink(oldAvatarLink);
+        }
+
+        return uploadData;
     }
 
     async removeUserById(id: string): Promise<void> {

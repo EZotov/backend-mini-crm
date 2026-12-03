@@ -15,6 +15,7 @@ import {CustomerModule} from './customer/customer.module';
 import {DealModule} from './deal/deal.module';
 import {FunnelModule} from './funnel/funnel.module';
 import {NotificationModule} from './notification/notification.module';
+import {S3Module} from './s3/s3.module';
 import {UserModule} from './user/user.module';
 
 @Module({
@@ -46,6 +47,7 @@ import {UserModule} from './user/user.module';
         DealModule,
         FunnelModule,
         NotificationModule,
+        S3Module,
     ],
     providers: [],
     controllers: [],

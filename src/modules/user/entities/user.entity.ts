@@ -57,6 +57,10 @@ export class User {
     @DeleteDateColumn({nullable: true, name: 'deleted_at'})
     deletedAt: Date;
 
+    @ApiProperty()
+    @Column({name: 'avatar_url', nullable: true})
+    avatar: string;
+
     @ApiProperty({type: () => Role, nullable: true})
     @ManyToOne(() => Role, {nullable: true, onDelete: 'SET NULL'})
     @JoinColumn({name: 'role_id'})
