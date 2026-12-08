@@ -45,7 +45,7 @@ export class AnalyticsService {
 
         res.set({
             'Content-Type': 'text/csv; charset=utf-8',
-            'Content-Disposition': 'attachment; filename="closed-deals-report.csv"',
+            'Content-Disposition': 'attachment; filename="closed-deals-report-for-2-months.csv"',
         });
 
         const sourceStream = Readable.from(rows);
