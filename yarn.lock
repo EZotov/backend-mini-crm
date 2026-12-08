@@ -876,6 +876,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@fast-csv/format@npm:^5.0.8":
+  version: 5.0.8
+  resolution: "@fast-csv/format@npm:5.0.8"
+  checksum: 10c0/727d8a5a0944582ad4528c03617f08ba9cdbc9d2a84942199fb6a1b1bd409bdde60c323cc2435a0c6521ab46674c6f0aa992edd5bdaadd3a7b8326b7946fa821
+  languageName: node
+  linkType: hard
+
 "@humanfs/core@npm:^0.19.2":
   version: 0.19.2
   resolution: "@humanfs/core@npm:0.19.2"
@@ -3589,6 +3596,7 @@ __metadata:
     "@aws-sdk/s3-request-presigner": "npm:3.1184.0"
     "@eslint/eslintrc": "npm:^3.2.0"
     "@eslint/js": "npm:^9.18.0"
+    "@fast-csv/format": "npm:^5.0.8"
     "@nestjs-modules/ioredis": "npm:^2.3.1"
     "@nestjs/cli": "npm:^11.0.0"
     "@nestjs/common": "npm:^11.0.1"
