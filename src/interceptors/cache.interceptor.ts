@@ -2,26 +2,26 @@ import {CallHandler, ExecutionContext, Injectable, NestInterceptor} from '@nestj
 import {Reflector} from '@nestjs/core';
 import {InjectRedis} from '@nestjs-modules/ioredis';
 import Redis from 'ioredis';
-import {Observable, of, tap} from 'rxjs';
+import {finalize, Observable, of, shareReplay, tap} from 'rxjs';
 
 export const CACHE_TTL_METADATA = 'cache_ttl_metadata';
 
 @Injectable()
 export class RedisCacheInterceptor implements NestInterceptor {
+    private readonly inFlightRequests = new Map<string, Observable<unknown>>();
+
     constructor(
         @InjectRedis() private readonly redisService: Redis,
         private readonly reflector: Reflector,
     ) {}
 
-    async intercept(context: ExecutionContext, next: CallHandler): Promise<Observable<any>> {
+    async intercept(context: ExecutionContext, next: CallHandler): Promise<Observable<unknown>> {
         const request = context.switchToHttp().getRequest();
-
         const ttl = this.reflector.getAllAndOverride<number>(CACHE_TTL_METADATA, [
             context.getHandler(),
             context.getClass(),
         ]);
 
-        // Кэшируем только GET-запросы
         if (request.method !== 'GET') {
             return next.handle();
         }
@@ -38,7 +38,14 @@ export class RedisCacheInterceptor implements NestInterceptor {
             console.error('Redis read error:', error);
         }
 
-        return next.handle().pipe(
+        // Если такой же запрос уже выполняется прямо сейчас - возвращаем его поток
+        const existingRequest = this.inFlightRequests.get(cacheKey);
+
+        if (existingRequest) {
+            return existingRequest;
+        }
+
+        const request$ = next.handle().pipe(
             tap((responseBody) => {
                 if (responseBody) {
                     this.redisService
@@ -46,6 +53,12 @@ export class RedisCacheInterceptor implements NestInterceptor {
                         .catch((error) => console.error('Redis write error:', error));
                 }
             }),
+            finalize(() => this.inFlightRequests.delete(cacheKey)),
+            shareReplay({bufferSize: 1, refCount: false}),
         );
+
+        this.inFlightRequests.set(cacheKey, request$);
+
+        return request$;
     }
 }
